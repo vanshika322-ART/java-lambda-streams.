@@ -1,0 +1,63 @@
+import java.util.*;
+
+class Employee {
+    String name; int age; double salary;
+    Employee(String n,int a,double s){name=n;age=a;salary=s;}
+    public String toString(){return name+" | Age:"+age+" | Salary:"+salary;}
+}
+class Student {
+    String name; int marks;
+    Student(String n,int m){name=n;marks=m;}
+}
+class Product {
+    String name,category; double price;
+    Product(String n,double p,String c){name=n;price=p;category=c;}
+    public String toString(){return name+"("+category+")-"+price;}
+}
+
+public class LambdaStreamDemo {
+    public static void main(String[] args) {
+        // Employees
+        List<Employee> emps=Arrays.asList(
+            new Employee("John",30,55000),
+            new Employee("Alice",25,70000),
+            new Employee("Bob",35,50000));
+        System.out.println("\nEmployees sorted by Name:");
+        emps.stream().sorted((a,b)->a.name.compareTo(b.name)).forEach(System.out::println);
+        System.out.println("\nBy Age:");
+        emps.stream().sorted((a,b)->a.age-b.age).forEach(System.out::println);
+        System.out.println("\nBy Salary Desc:");
+        emps.stream().sorted((a,b)->Double.compare(b.salary,a.salary)).forEach(System.out::println);
+
+        // Students
+        List<Student> studs=Arrays.asList(
+            new Student("Ravi",82),new Student("Meena",65),
+            new Student("Arjun",90),new Student("Sita",72));
+        System.out.println("\nStudents >75 sorted by marks:");
+        studs.stream().filter(s->s.marks>75)
+             .sorted((a,b)->a.marks-b.marks)
+             .map(s->s.name).forEach(System.out::println);
+
+        // Products
+        List<Product> prods=Arrays.asList(
+            new Product("Laptop",80000,"Electronics"),
+            new Product("Phone",50000,"Electronics"),
+            new Product("Shirt",1500,"Clothing"),
+            new Product("Jeans",2000,"Clothing"),
+            new Product("TV",60000,"Electronics"),
+            new Product("Jacket",3500,"Clothing"));
+
+        System.out.println("\nGroup by category:");
+        prods.stream().collect(java.util.stream.Collectors.groupingBy(p->p.category))
+             .forEach((k,v)->System.out.println(k+" -> "+v));
+
+        System.out.println("\nMost expensive in each category:");
+        prods.stream().collect(java.util.stream.Collectors.groupingBy(
+                p->p.category,
+                java.util.stream.Collectors.maxBy((a,b)->Double.compare(a.price,b.price))))
+             .forEach((k,v)->System.out.println(k+" -> "+v.orElse(null)));
+
+        double avg=prods.stream().collect(java.util.stream.Collectors.averagingDouble(p->p.price));
+        System.out.println("\nAverage price: "+avg);
+    }
+}
